@@ -216,7 +216,9 @@ section{scroll-margin-top:var(--hh)}
 .c4 h3{margin:0;font-weight:500;font-size:21px;letter-spacing:0;line-height:inherit}
 .footmark{display:block;height:104px;width:auto;margin-bottom:16px}
 footer .cp{text-align:center}
-footer{padding-bottom:88px}
+footer{padding-bottom:20px}
+/* Narrow screens: the back-to-top button would cover the centred copyright line. */
+@media (max-width:480px){footer{padding-bottom:76px}}
 .to-top{position:fixed;inset-inline-end:20px;bottom:20px;z-index:15;width:48px;height:48px;border-radius:50%;border:0;background:var(--g);color:var(--dk);display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;box-shadow:0 8px 22px rgba(14,31,17,.28)}
 .lang{display:inline-block;text-decoration:none}
 .hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
