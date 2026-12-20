@@ -13,8 +13,6 @@ next-env.d.ts
 !.env.example
 *.pem
 
-# Uploaded images (back these up separately)
-backend/uploads/
 
 # Logs, editors, operating systems
 *.log
