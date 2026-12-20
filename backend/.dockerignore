@@ -1,0 +1,9 @@
+node_modules
+uploads
+test
+scripts
+.env
+.env.*
+*.log
+Dockerfile
+.dockerignore

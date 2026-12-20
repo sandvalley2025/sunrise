@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #5db84a;
+  --color-brand-dark: #143b1b;
+  --color-sun: #f1663a;
+  --color-ink: #0e1f11;
+  --color-mist: #f3f6f1;
+  --color-line: #dfe6da;
+  /* One colour per growing season, used everywhere a season appears. */
+  --color-spring: #5db84a;
+  --color-summer: #f1663a;
+  --color-autumn: #b7791f;
+  --color-winter: #3b7ea1;
+  --font-sans: var(--f-alex), system-ui, sans-serif;
+}
+
+@utility btn {
+  @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 py-2 font-semibold transition-colors;
+}
+
+@layer base {
+  body { @apply bg-mist text-ink text-sm font-sans antialiased; }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { outline: 3px solid var(--color-brand); outline-offset: 2px; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: 0.45; }
+}
+
+@layer components {
+  .btn-primary { @apply btn bg-brand text-ink hover:bg-[#74cb61]; }
+  .btn-ghost { @apply btn border border-line bg-white hover:border-ink/50; }
+  .btn-danger { @apply btn border border-red-200 bg-white text-red-700 hover:bg-red-50; }
+  .input { @apply w-full min-h-10 rounded-xl border border-line bg-white px-3 py-2 text-sm transition-colors placeholder:text-ink/35 hover:border-ink/30; }
+  .input:focus { @apply border-brand; }
+  .card { @apply rounded-2xl border border-line bg-white p-5; }
+  /* A list is one surface with divided rows. */
+  .panel { @apply overflow-hidden rounded-2xl border border-line bg-white; }
+  .rows { @apply divide-y divide-line; }
+  .row { @apply flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 transition-colors hover:bg-mist/60; }
+  .icon-btn { @apply inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-transparent text-ink/70 transition-colors hover:border-line hover:bg-white hover:text-ink; }
+  .chip { @apply inline-flex min-h-9 items-center gap-2 rounded-lg border border-line bg-white px-3 font-medium transition-colors hover:border-ink/50 aria-pressed:border-brand-dark aria-pressed:bg-brand-dark aria-pressed:text-white; }
+  .empty { @apply rounded-2xl border border-dashed border-line bg-white/60 px-6 py-12 text-center text-ink/60; }
+}
+
+/* Small phones: less padding, and rows of controls that can wrap. */
+@media (max-width: 374px) {
+  .card { padding: 0.875rem; }
+  .row { padding-inline: 0.75rem; column-gap: 0.625rem; }
+  .btn-primary, .btn-ghost, .btn-danger { padding-inline: 0.75rem; }
+  .chip { padding-inline: 0.625rem; }
+  dialog { width: 100vw; max-width: 100vw; }
+}

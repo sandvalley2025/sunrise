@@ -1,0 +1,26 @@
+# Adds a MongoDB container, so the stack runs without Atlas. Its data and images are kept in Docker volumes.
+#   docker compose -f docker-compose.yml -f docker-compose.local-db.yml up -d --build
+services:
+  mongo:
+    image: mongo:7.0
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    environment:
+      MONGO_URI: mongodb://mongo:27017/sunrise-seeds
+    volumes:
+      - local-uploads:/app/uploads
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+volumes:
+  mongo-data:
+  local-uploads:
