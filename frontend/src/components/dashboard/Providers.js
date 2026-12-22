@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig, motion } from "framer-motion";
 import { FiAlertCircle, FiCheckCircle } from "react-icons/fi";
 import { DataProvider } from "./Data";
+import { DraftsProvider } from "./Drafts";
 
 const Ui = createContext(null);
 export const useUi = () => useContext(Ui);
@@ -53,7 +54,9 @@ export default function Providers({ children }) {
     <QueryClientProvider client={client}>
       <Ui.Provider value={{ lang, t, toggleLang, notify }}>
         <DataProvider>
-          <MotionConfig reducedMotion="user">{children}</MotionConfig>
+          <DraftsProvider>
+            <MotionConfig reducedMotion="user">{children}</MotionConfig>
+          </DraftsProvider>
         </DataProvider>
         <div ref={toastBox} popover="manual" role="status" aria-live="polite" className="fixed inset-x-0 bottom-5 top-auto m-auto w-fit max-w-[92vw] overflow-visible border-0 bg-transparent p-0">
           {toast && (

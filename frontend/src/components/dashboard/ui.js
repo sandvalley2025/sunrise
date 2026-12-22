@@ -6,12 +6,13 @@ import { FiX } from "react-icons/fi";
 import { useUi } from "./Providers";
 import { W } from "./words";
 
-export function Title({ children, hint, actions }) {
+export function Title({ children, hint, actions, level = 1 }) {
   const { t } = useUi();
+  const Heading = `h${level}`;
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight md:text-[28px]">{children}</h1>
+        <Heading className={level === 1 ? "text-2xl font-semibold tracking-tight md:text-[28px]" : "text-lg font-semibold"}>{children}</Heading>
         {hint && <p className="mt-1 text-ink/60">{t(hint)}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}

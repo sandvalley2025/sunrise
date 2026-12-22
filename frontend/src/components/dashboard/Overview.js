@@ -68,7 +68,7 @@ export default function Overview() {
           <div className="space-y-4">
             <div className="panel grid grid-cols-2 gap-px bg-line sm:grid-cols-5">
               {["varieties", "crops", "regions", "media", "messages"].map((key) => (
-                <Link key={key} href={`/dashboard/${key}`} className="bg-white px-4 py-3 transition-colors hover:bg-mist max-sm:last:col-span-2">
+                <Link key={key} href={`/dashboard/${key === "regions" ? "markets" : key}`} className="bg-white px-4 py-3 transition-colors hover:bg-mist max-sm:last:col-span-2">
                   <strong className="block text-2xl font-semibold">{counts[key]}</strong>
                   <span className="text-ink/60">{t(W[key])}</span>
                 </Link>

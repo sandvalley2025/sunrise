@@ -72,7 +72,7 @@ export async function mediaMap(lang) {
 /** Every place that can reference media. Add new models here. */
 export async function mediaUsage(id) {
   const sources = [
-    ['Page content', Content], ['Settings', Settings], ['Crops', Crop], ['Varieties', Variety],
+    ['Page sections', Content], ['Settings', Settings], ['Crops', Crop], ['Varieties', Variety],
   ];
   const used = [];
   for (const [label, Model] of sources) {

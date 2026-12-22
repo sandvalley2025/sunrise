@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 // Files the app itself serves; every other path with a dot is a 404, not a language.
 const FILES = ["/favicon.ico", "/apple-touch-icon.png", "/icon-192.png", "/icon-512.png", "/manifest.webmanifest", "/sitemap.xml", "/robots.txt"];
-const TABS = ["", "login", "content", "features", "crops", "varieties", "regions", "media", "messages", "settings", "account"];
+const TABS = ["", "login", "hero", "about", "numbers", "why", "catalog", "markets", "contact", "footer", "crops", "varieties", "media", "messages", "settings", "account"];
 
 export function proxy(request) {
   const { pathname } = request.nextUrl;

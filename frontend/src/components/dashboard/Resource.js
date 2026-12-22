@@ -15,10 +15,10 @@ import { Modal, State, Title } from "./ui";
 import { W } from "./words";
 
 const HINTS = {
-  features: ["The cards in the “Why Sunrise” section, in this order.", "بطاقات قسم المميزات بهذا الترتيب."],
+  features: ["Shown in this order. Each card saves on its own.", "تظهر بهذا الترتيب. كل بطاقة تُحفظ وحدها."],
   crops: ["Crop tabs on the website and their fallback photos.", "تبويبات المحاصيل في الموقع وصورها الاحتياطية."],
   varieties: ["The catalog. Coloured blocks show the growing seasons.", "الكتالوج. المربعات الملونة تبين العروات."],
-  regions: ["The market cards and their countries.", "بطاقات الأسواق ودولها."],
+  regions: ["A card per region with its countries. Each card saves on its own.", "بطاقة لكل منطقة مع دولها. كل بطاقة تُحفظ وحدها."],
 };
 
 /** Four blocks, one per season; a filled block means the variety is sown then. */
@@ -35,7 +35,8 @@ function SeasonStrip({ seasons = [] }) {
 const useList = (name, enabled = true) =>
   useQuery({ queryKey: [`/admin/${name}`], queryFn: () => api(`/admin/${name}`), enabled });
 
-export default function Resource({ name }) {
+/** `embedded`: shown inside a website section, under that section's fields. */
+export default function Resource({ name, embedded = false }) {
   const { t, lang, notify } = useUi();
   const client = useQueryClient();
   const { changed } = useData();
@@ -99,9 +100,11 @@ export default function Resource({ name }) {
       ...(name === "features" && { icon: "sun" }),
     });
 
+  const add = <button type="button" className="btn-primary" onClick={create}><FiPlus aria-hidden />{t(W.add)}</button>;
+
   return (
     <>
-      <Title hint={HINTS[name]} actions={<button type="button" className="btn-primary" onClick={create}><FiPlus aria-hidden />{t(W.add)}</button>}>{t(W[name])}</Title>
+      <Title level={embedded ? 2 : 1} hint={HINTS[name]} actions={add}>{t(W[name])}</Title>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <input className="input max-w-xs" type="search" aria-label={t(W.search)} placeholder={t(W.search)} value={search} onChange={(e) => setSearch(e.target.value)} />
         {name === "varieties" && (

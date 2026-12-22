@@ -5,20 +5,29 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { FiExternalLink, FiGlobe, FiHome, FiImage, FiLayers, FiLayout, FiLogOut, FiMail, FiMap, FiMenu, FiSettings, FiStar, FiTag, FiUser, FiX } from "react-icons/fi";
+import { FiAlignLeft, FiBarChart2, FiExternalLink, FiGlobe, FiGrid, FiHome, FiImage, FiInfo, FiLayers, FiLogOut, FiMail, FiMap, FiMenu, FiMonitor, FiPhone, FiSettings, FiStar, FiTag, FiUser, FiX } from "react-icons/fi";
 import { api } from "./api";
+import { useDrafts } from "./Drafts";
 import Logo from "./Logo";
 import { useUi } from "./Providers";
+import { SECTIONS } from "./schemas";
 import { W } from "./words";
 
-const ICONS = { "": FiHome, content: FiLayout, features: FiStar, crops: FiLayers, varieties: FiTag, regions: FiMap, media: FiImage, messages: FiMail, settings: FiSettings, account: FiUser };
-const PREFETCH = { "": "/admin/overview", content: "/admin/content", settings: "/admin/settings", features: "/admin/features", crops: "/admin/crops", varieties: "/admin/varieties", regions: "/admin/regions", media: "/admin/media" };
-// Grouped by the job being done, in the order the site shows things.
+const ICONS = {
+  "": FiHome, messages: FiMail,
+  hero: FiMonitor, about: FiInfo, numbers: FiBarChart2, why: FiStar, catalog: FiGrid, markets: FiMap, contact: FiPhone, footer: FiAlignLeft,
+  crops: FiLayers, varieties: FiTag, media: FiImage, settings: FiSettings, account: FiUser,
+};
+const PREFETCH = {
+  "": ["overview"], settings: ["settings"], crops: ["crops"], varieties: ["varieties", "crops"], media: ["media"],
+  ...Object.fromEntries(Object.entries(SECTIONS).map(([tab, section]) => [tab, ["content", ...(section.resource ? [section.resource] : [])]])),
+};
+// Grouped by the job being done; the sections are in the order the site shows them.
 const GROUPS = [
   { tabs: ["", "messages"] },
-  { label: ["Website", "الموقع"], tabs: ["content", "features", "regions", "media"] },
+  { label: ["Page sections", "أقسام الصفحة"], tabs: Object.keys(SECTIONS) },
   { label: ["Catalog", "الكتالوج"], tabs: ["crops", "varieties"] },
-  { label: ["System", "النظام"], tabs: ["settings", "account"] },
+  { label: ["System", "النظام"], tabs: ["media", "settings", "account"] },
 ];
 
 export default function Shell({ children }) {
@@ -26,14 +35,17 @@ export default function Shell({ children }) {
   const pathname = usePathname();
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
+  const { drafts } = useDrafts();
   const me = useQuery({ queryKey: ["me"], queryFn: () => api("/auth/me") });
   const overview = useQuery({ queryKey: ["/admin/overview"], queryFn: () => api("/admin/overview"), enabled: me.isSuccess, refetchInterval: 60_000 });
 
   // The page is always rendered (Next needs it to validate instant navigation). It holds no data of its
   // own: signed out, its requests get 401 and api() sends the browser to the sign-in screen.
   const prefetch = (tab) => {
-    const url = PREFETCH[tab];
-    if (url) client.prefetchQuery({ queryKey: [url], queryFn: () => api(url) });
+    for (const name of PREFETCH[tab] || []) {
+      const url = `/admin/${name}`;
+      client.prefetchQuery({ queryKey: [url], queryFn: () => api(url) });
+    }
   };
   const logout = async () => {
     await api("/auth/logout", { method: "POST" });
@@ -41,6 +53,10 @@ export default function Shell({ children }) {
     window.location.assign("/dashboard/login");
   };
   const unread = overview.data?.counts.unread;
+  const unsaved = (tab) =>
+    tab === "settings"
+      ? Object.keys(drafts.settings || {}).length > 0
+      : Boolean(SECTIONS[tab]?.parts.some((p) => p.fields.some((field) => drafts.content && field.name in drafts.content)));
   const tool = "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-start font-medium text-ink/70 hover:bg-mist hover:text-ink";
 
   return (
@@ -52,7 +68,7 @@ export default function Shell({ children }) {
         </button>
       </header>
       <aside className={`${open ? "flex" : "hidden"} flex-col gap-4 border-line bg-white p-3 md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:overflow-y-auto md:border-e`}>
-        <div className="hidden px-3 pt-2 md:block"><Logo className="h-20" /></div>
+        <div className="hidden px-3 pt-2 md:block"><Logo className="h-16" /></div>
         <nav className="flex flex-col gap-4">
           {GROUPS.map((group, i) => (
             <div key={i} className="flex flex-col gap-0.5">
@@ -69,7 +85,7 @@ export default function Shell({ children }) {
                     onClick={() => setOpen(false)}
                     onMouseEnter={() => prefetch(tab)}
                     onFocus={() => prefetch(tab)}
-                    className={`relative flex items-center gap-3 rounded-xl px-3 py-2 font-medium ${active ? "text-brand-dark" : "text-ink/70 hover:bg-mist hover:text-ink"}`}
+                    className={`relative flex items-center gap-3 rounded-xl px-3 py-1.5 font-medium max-md:py-2.5 ${active ? "text-brand-dark" : "text-ink/70 hover:bg-mist hover:text-ink"}`}
                   >
                     {active && (
                       <motion.span layoutId="side-marker" className="absolute inset-0 rounded-xl bg-brand/15">
@@ -78,6 +94,9 @@ export default function Shell({ children }) {
                     )}
                     <Icon aria-hidden className="relative size-[18px]" />
                     <span className="relative">{t(W[tab || "overview"])}</span>
+                    {unsaved(tab) && (
+                      <span role="img" aria-label={t(W.unsaved)} title={t(W.unsaved)} className="relative ms-auto size-2 shrink-0 rounded-full bg-sun" />
+                    )}
                     {tab === "messages" && unread > 0 && <span className="relative ms-auto rounded-full bg-sun px-2 text-xs font-bold text-white">{unread}</span>}
                   </Link>
                 );

@@ -1,1 +1,1 @@
-export const TAB_NAMES = ["content", "features", "crops", "varieties", "regions", "media", "messages", "settings", "account"];
+export const TAB_NAMES = ["hero", "about", "numbers", "why", "catalog", "markets", "contact", "footer", "crops", "varieties", "media", "messages", "settings", "account"];

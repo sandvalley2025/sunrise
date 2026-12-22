@@ -7,69 +7,85 @@ const title = f("title", "text", "Title", "العنوان");
 const button = f("button", "text", "Button label", "نص الزر");
 const image = f("image", "image", "Image", "الصورة");
 
-const NAV = [
-  ["home", "Home", "الرئيسية"], ["about", "About", "من نحن"], ["why", "Why", "المميزات"],
-  ["varieties", "Varieties", "الأصناف"], ["markets", "Markets", "الأسواق"], ["contact", "Contact", "التواصل"],
-];
+// The small tag above a section's heading is the same text as its menu link.
+const menu = (key) => f(`nav.${key}`, "text", "Menu label", "الاسم في القائمة", {
+  help: ["Used in the menu, the footer links and the small tag above the heading.", "يظهر في القائمة وروابط التذييل وفوق عنوان القسم."],
+});
+const part = (en, ar, fields) => ({ label: [en, ar], fields });
 
-export const CONTENT_GROUPS = [
-  {
-    key: "hero", label: ["Hero", "الواجهة"],
-    fields: under("hero", [
-      f("title", "text", "Headline", "العنوان الرئيسي"), body, button,
-      f("image", "image", "Background image", "صورة الخلفية"),
-    ]),
-  },
-  {
-    key: "about", label: ["About", "من نحن"],
-    fields: [
-      ...under("about", [heading, body, button]),
-      f("vision.title", "text", "Vision title", "عنوان الرؤية"), f("vision.text", "textarea", "Vision text", "نص الرؤية"),
-      f("mission.title", "text", "Mission title", "عنوان الرسالة"), f("mission.text", "textarea", "Mission text", "نص الرسالة"),
-      f("slogan.title", "text", "Slogan", "الشعار النصي"), f("slogan.subtitle", "text", "Slogan subtitle", "العنوان الفرعي"),
+/**
+ * One entry per website section, in page order. Each is a dashboard tab of its own.
+ * `resource` shows that collection under the fields; `links` points to related tabs.
+ */
+export const SECTIONS = {
+  hero: {
+    hint: ["The first screen of the website.", "أول شاشة في الموقع."],
+    parts: [
+      part("Text", "النصوص", under("hero", [f("title", "text", "Headline", "العنوان الرئيسي"), body, button])),
+      part("Background", "الخلفية", under("hero", [f("image", "image", "Background image", "صورة الخلفية")])),
+      part("Menu", "القائمة", [f("nav.home", "text", "Menu label", "الاسم في القائمة")]),
     ],
   },
-  {
-    key: "numbers", label: ["Numbers", "الأرقام"],
-    fields: [
-      f("numbers", "group", "Numbers", "الأرقام", { fields: [f("value", "text", "Value", "القيمة"), f("label", "text", "Label", "الوصف")] }),
-      f("bento.image1", "image", "First photo", "الصورة الأولى"),
-      f("bento.catalog.title", "text", "Catalog card title", "عنوان بطاقة الكتالوج", { help: ["The big number is the count of published varieties.", "الرقم الكبير هو عدد الأصناف المنشورة."] }),
-      f("bento.catalog.text", "textarea", "Catalog card text", "نص بطاقة الكتالوج"),
-      f("bento.image2", "image", "Second photo", "الصورة الثانية"),
-      f("bento.since.year", "num", "Year", "السنة"),
-      f("bento.since.title", "text", "Year card title", "عنوان بطاقة السنة"),
-      f("bento.since.text", "textarea", "Year card text", "نص بطاقة السنة"),
+  about: {
+    hint: ["Introduction, vision, mission and slogan.", "المقدمة والرؤية والرسالة والشعار النصي."],
+    parts: [
+      part("Introduction", "المقدمة", [menu("about"), ...under("about", [heading, body, button])]),
+      part("Vision", "الرؤية", under("vision", [title, body])),
+      part("Mission", "الرسالة", under("mission", [title, body])),
+      part("Slogan", "الشعار النصي", under("slogan", [title, f("subtitle", "text", "Subtitle", "العنوان الفرعي")])),
     ],
   },
-  { key: "why", label: ["Why Sunrise", "المميزات"], fields: under("why", [heading, body, image]) },
-  {
-    key: "varieties", label: ["Varieties intro", "مقدمة الأصناف"],
-    fields: [
+  numbers: {
+    hint: ["The figures and photo cards at the end of the About section.", "الأرقام وبطاقات الصور في نهاية قسم من نحن."],
+    parts: [
+      part("Numbers", "الأرقام", [
+        f("numbers", "group", "Numbers", "الأرقام", { fields: [f("value", "text", "Value", "القيمة"), f("label", "text", "Label", "الوصف")] }),
+      ]),
+      part("Photos", "الصور", under("bento", [f("image1", "image", "First photo", "الصورة الأولى"), f("image2", "image", "Second photo", "الصورة الثانية")])),
+      part("Catalog card", "بطاقة الكتالوج", under("bento.catalog", [
+        { ...title, help: ["The big number is the count of published varieties.", "الرقم الكبير هو عدد الأصناف المنشورة."] }, body,
+      ])),
+      part("Year card", "بطاقة السنة", under("bento.since", [f("year", "num", "Year", "السنة"), title, body])),
+    ],
+  },
+  why: {
+    hint: ["The dark section with the feature cards.", "القسم الداكن مع بطاقات المميزات."],
+    parts: [part("Text and photo", "النصوص والصورة", [menu("why"), ...under("why", [heading, body, image])])],
+    resource: "features",
+  },
+  catalog: {
+    hint: ["The heading above the crop tabs. Crops and varieties are edited in the Catalog.", "العنوان فوق تبويبات المحاصيل. المحاصيل والأصناف تُعدّل من الكتالوج."],
+    parts: [part("Text", "النصوص", [
+      menu("varieties"),
       f("varieties.headingTemplate", "text", "Heading", "العنوان", { help: ["{c} is replaced by the crop name.", "{c} يُستبدل باسم المحصول."] }),
       f("varieties.text", "textarea", "Text", "النص"),
-    ],
+    ])],
+    links: ["crops", "varieties"],
   },
-  { key: "markets", label: ["Markets", "الأسواق"], fields: under("markets", [heading, body, image]) },
-  {
-    key: "contact", label: ["Contact", "التواصل"],
-    fields: [
-      ...under("contact", [heading, body]),
-      f("contact.hq", "textarea", "Headquarters line", "سطر المقر"),
-      f("contact.countries", "textlist", "Country choices", "خيارات الدولة"),
-    ],
+  markets: {
+    hint: ["The markets heading, background and region cards.", "عنوان الأسواق وخلفيتها وبطاقات المناطق."],
+    parts: [part("Text and background", "النصوص والخلفية", [menu("markets"), ...under("markets", [heading, body, image])])],
+    resource: "regions",
   },
-  {
-    key: "nav", label: ["Menu and footer", "القائمة والتذييل"],
-    fields: [
-      ...NAV.map(([key, en, ar]) => f(`nav.${key}`, "text", `Menu: ${en}`, `القائمة: ${ar}`)),
-      f("footer.description", "textarea", "Footer description", "وصف التذييل"),
-      f("footer.siteTitle", "text", "Footer links title", "عنوان روابط التذييل"),
-      f("footer.cropsTitle", "text", "Footer crops title", "عنوان محاصيل التذييل"),
-      f("footer.copyright", "text", "Copyright line", "سطر الحقوق"),
+  contact: {
+    hint: ["The text beside the contact form and the form's country list. The public email is in Settings.", "النص بجانب نموذج التواصل وقائمة الدول. البريد المعروض في الإعدادات."],
+    parts: [
+      part("Text", "النصوص", [menu("contact"), ...under("contact", [heading, body]), f("contact.hq", "textarea", "Headquarters line", "سطر المقر")]),
+      part("Form", "النموذج", [f("contact.countries", "textlist", "Country choices", "خيارات الدولة")]),
     ],
+    links: ["settings"],
   },
-];
+  footer: {
+    hint: ["The bottom of the page. Its logo and social links are in Settings.", "أسفل الصفحة. الشعار وروابط التواصل في الإعدادات."],
+    parts: [part("Text", "النصوص", under("footer", [
+      f("description", "textarea", "Description", "الوصف"),
+      f("siteTitle", "text", "Links column title", "عنوان عمود الروابط"),
+      f("cropsTitle", "text", "Crops column title", "عنوان عمود المحاصيل"),
+      f("copyright", "text", "Copyright line", "سطر الحقوق"),
+    ]))],
+    links: ["settings"],
+  },
+};
 
 const mailMode = (v) => v.mail?.mode || (v.mail?.host ? "smtp" : "app");
 
